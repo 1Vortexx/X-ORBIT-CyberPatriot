@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>X-ORBIT CyberPatriot Admin</title>
+    <link rel="icon" href="https://xorbit.org/assets/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+      /* Same tokens as the vault page (index.html) and the X-ORBIT Desktop shell */
+      :root {
+        color-scheme: dark;
+        --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+        --bg: #050506;
+        --bg-glow-1: rgba(90, 110, 160, 0.16);
+        --bg-glow-2: rgba(60, 60, 80, 0.14);
+        --surface-window: rgba(14, 14, 17, 0.80);
+        --surface-titlebar: rgba(255, 255, 255, 0.025);
+        --surface-raised: rgba(255, 255, 255, 0.04);
+        --surface-hover: rgba(255, 255, 255, 0.07);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --hairline-2: rgba(255, 255, 255, 0.13);
+        --text: #f4f4f6;
+        --text-2: rgba(255, 255, 255, 0.62);
+        --text-3: rgba(255, 255, 255, 0.38);
+        --accent: #5c9dff;
+        --accent-soft: rgba(92, 157, 255, 0.14);
+        --accent-line: rgba(92, 157, 255, 0.35);
+        --danger: #ff6b6b;
+        --danger-soft: rgba(255, 107, 107, 0.12);
+        --ok: #4cd18a;
+        --warn: #f2c94c;
+        --warn-soft: rgba(242, 201, 76, 0.10);
+      }
+
+      html, body { height: 100%; }
+      body {
+        font-family: var(--font-ui);
+        background: var(--bg);
+        background-image:
+          radial-gradient(1200px 600px at 15% -10%, var(--bg-glow-1), transparent 60%),
+          radial-gradient(900px 500px at 100% 110%, var(--bg-glow-2), transparent 60%);
+        background-attachment: fixed;
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        padding: 40px 16px;
+      }
+      button, input { font: inherit; color: inherit; }
+      [hidden] { display: none !important; }
+
+      .window {
+        max-width: 1040px;
+        margin: 0 auto;
+        background: var(--surface-window);
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        backdrop-filter: blur(24px);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+      .titlebar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 18px;
+        background: var(--surface-titlebar);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .titlebar .logo {
+        width: 28px; height: 28px;
+        display: grid; place-items: center;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 13px;
+      }
+      .titlebar h1 { font-size: 14px; font-weight: 600; }
+      .titlebar .sub { font-size: 12px; color: var(--text-3); }
+      .titlebar .spacer { flex: 1; }
+
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-2);
+        background: var(--surface-raised);
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .btn:hover { background: var(--surface-hover); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+      .btn.primary:hover { filter: brightness(1.08); }
+      .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+      .btn:disabled { opacity: 0.6; cursor: default; }
+
+      /* Sign in */
+      .login { max-width: 400px; margin: 60px auto; }
+      .login .body { padding: 24px 28px 28px; }
+      .login p { font-size: 13px; color: var(--text-2); margin-bottom: 18px; line-height: 1.5; }
+      .tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 20px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); }
+      .tabs button {
+        flex: 1; padding: 7px; border: 0; border-radius: 7px; background: none;
+        font-size: 13px; color: var(--text-2); cursor: pointer;
+      }
+      .tabs button.active { background: var(--surface-hover); color: var(--text); font-weight: 500; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+      .field input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-2);
+        background: rgba(0, 0, 0, 0.3);
+        outline: none;
+      }
+      .field input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .field .hint { font-size: 11px; color: var(--text-3); margin-top: 5px; }
+      .login .btn.primary { width: 100%; justify-content: center; padding: 10px; margin-top: 6px; }
+      .error {
+        font-size: 13px;
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-radius: 8px;
+        padding: 9px 12px;
+        margin-bottom: 14px;
+      }
+
+      /* Toolbar + breadcrumbs */
+      .toolbar {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 13px;
+      }
+      .crumbs { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; }
+      .crumb {
+        background: none; border: 0; cursor: pointer;
+        color: var(--text-2);
+        padding: 4px 6px; border-radius: 6px;
+        white-space: nowrap;
+      }
+      .crumb:hover { background: var(--surface-hover); color: var(--text); }
+      .crumb.current { color: var(--text); font-weight: 500; cursor: default; background: none; }
+      .crumb.drop-target { background: var(--accent-soft); color: var(--accent); }
+      .crumb-sep { color: var(--text-3); font-size: 10px; }
+
+      .banner {
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--hairline);
+        background: var(--warn-soft);
+        font-size: 13px; color: var(--text-2);
+      }
+      .banner i { color: var(--warn); }
+      .banner span { flex: 1; min-width: 200px; }
+
+      /* Upload queue */
+      .uploads { border-bottom: 1px solid var(--hairline); background: rgba(0, 0, 0, 0.18); }
+      .uploads-head {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 18px; font-size: 13px;
+      }
+      .uploads-head .summary { flex: 1; color: var(--text-2); }
+      .bar { height: 4px; border-radius: 4px; background: var(--hairline); overflow: hidden; }
+      .bar > div { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+      .bar.done > div { background: var(--ok); }
+      .bar.failed > div { background: var(--danger); }
+      .uploads-head + .bar { margin: 0 18px 10px; }
+      .queue { list-style: none; max-height: 220px; overflow-y: auto; padding: 0 18px 8px; }
+      .queue li {
+        display: grid; grid-template-columns: 18px 1fr 150px; gap: 10px; align-items: center;
+        padding: 6px 0; font-size: 12px;
+      }
+      .queue .qname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+      .queue .qstate { color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+      .queue .qstate.err { color: var(--danger); text-align: left; }
+      .queue .bar { grid-column: 2 / 4; margin-top: -2px; }
+      .queue .fa-circle-check { color: var(--ok); }
+      .queue .fa-circle-exclamation { color: var(--danger); }
+      .queue .fa-spinner, .queue .fa-clock { color: var(--text-3); }
+
+      /* File list (also the drop zone) */
+      .pane { position: relative; min-height: 240px; }
+      .pane.dragging::after {
+        content: "Drop to upload here";
+        position: absolute; inset: 8px;
+        display: grid; place-items: center;
+        border: 2px dashed var(--accent-line);
+        border-radius: 12px;
+        background: rgba(10, 16, 28, 0.85);
+        color: var(--accent); font-size: 15px; font-weight: 500;
+        pointer-events: none;
+      }
+      .list { list-style: none; }
+      .row {
+        display: grid;
+        grid-template-columns: 28px 1fr 90px 150px 110px;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 18px;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 13px;
+      }
+      .row.clickable { cursor: pointer; }
+      .row:hover { background: var(--surface-hover); }
+      .row.head { cursor: default; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 18px; }
+      .row.head:hover { background: none; }
+      .row .icon { color: var(--text-3); text-align: center; }
+      .row .icon.folder { color: #f2c94c; }
+      .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .row .meta { color: var(--text-3); font-size: 12px; }
+      .row .actions { display: flex; justify-content: flex-end; gap: 2px; }
+      .row .act {
+        background: none; border: 0; cursor: pointer;
+        color: var(--text-3);
+        width: 30px; height: 30px; border-radius: 6px;
+      }
+      .row .act:hover { background: var(--surface-raised); color: var(--accent); }
+      .row .act.del:hover { color: var(--danger); }
+      .tag {
+        display: inline-block; margin-left: 8px; padding: 1px 6px;
+        border-radius: 5px; font-size: 10px; letter-spacing: 0.04em;
+        background: var(--warn-soft); color: var(--warn); vertical-align: 1px;
+      }
+      .empty { padding: 50px 18px; text-align: center; color: var(--text-3); font-size: 13px; line-height: 1.7; }
+      .empty i { font-size: 28px; display: block; margin-bottom: 10px; color: var(--text-3); }
+      .foot { padding: 10px 18px; font-size: 12px; color: var(--text-3); }
+
+      /* Dialogs */
+      dialog {
+        margin: auto;
+        width: min(440px, calc(100vw - 32px));
+        border: 1px solid var(--hairline-2);
+        border-radius: 14px;
+        background: #121216;
+        color: var(--text);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+      dialog form { padding: 22px; }
+      dialog h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+      dialog p { font-size: 13px; color: var(--text-2); margin-bottom: 16px; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+      dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+      @media (max-width: 720px) {
+        body { padding: 16px; }
+        .row { grid-template-columns: 24px 1fr 100px; }
+        .row .meta { display: none; }
+        .titlebar .sub, .hide-sm { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sign in / first-time setup -->
+    <div class="window login" id="authView" hidden>
+      <div class="titlebar">
+        <div class="logo"><i class="fa-solid fa-user-shield"></i></div>
+        <h1>CyberPatriot Admin</h1>
+      </div>
+      <div class="body">
+        <div class="tabs">
+          <button type="button" id="tabSignin" class="active">Sign in</button>
+          <button type="button" id="tabSetup">First-time setup</button>
+        </div>
+        <div class="error" id="authError" hidden></div>
+
+        <form id="signinForm" autocomplete="on">
+          <p>Admin accounts can upload, move and delete vault files.</p>
+          <div class="field">
+            <label for="siUser">Username</label>
+            <input id="siUser" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </div>
+          <div class="field">
+            <label for="siPass">Password</label>
+            <input id="siPass" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="btn primary" type="submit" id="siBtn">Sign in</button>
+        </form>
+
+        <form id="setupForm" autocomplete="off" hidden>
+          <p>First time here? Enter your username and the one-time setup code you were given, then choose your own password.</p>
+          <div class="field">
+            <label for="suUser">Username</label>
+            <input id="suUser" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </div>
+          <div class="field">
+            <label for="suCode">Setup code</label>
+            <input id="suCode" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required />
+          </div>
+          <div class="field">
+            <label for="suPass">New password</label>
+            <input id="suPass" type="password" autocomplete="new-password" minlength="10" required />
+            <div class="hint">At least 10 characters. Only you will know it.</div>
+          </div>
+          <div class="field">
+            <label for="suPass2">Confirm password</label>
+            <input id="suPass2" type="password" autocomplete="new-password" minlength="10" required />
+          </div>
+          <button class="btn primary" type="submit" id="suBtn">Set password and sign in</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="window" id="appView" hidden>
+      <div class="titlebar">
+        <div class="logo"><i class="fa-solid fa-user-shield"></i></div>
+        <div>
+          <h1>CyberPatriot Admin</h1>
+          <div class="sub" id="whoami"></div>
+        </div>
+        <div class="spacer"></div>
+        <a class="btn hide-sm" href="./" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open vault</a>
+        <button class="btn" id="passwordBtn" title="Change password"><i class="fa-solid fa-key"></i></button>
+        <button class="btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+      </div>
+
+      <div class="toolbar">
+        <nav class="crumbs" id="crumbs"></nav>
+        <button class="btn" id="refreshBtn" title="Refresh"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="btn" id="newFolderBtn"><i class="fa-solid fa-folder-plus"></i> <span class="hide-sm">New folder</span></button>
+        <button class="btn" id="uploadFolderBtn"><i class="fa-solid fa-folder-open"></i> <span class="hide-sm">Upload folder</span></button>
+        <button class="btn primary" id="uploadBtn"><i class="fa-solid fa-upload"></i> Upload files</button>
+        <input type="file" id="fileInput" multiple hidden />
+        <input type="file" id="folderInput" webkitdirectory multiple hidden />
+      </div>
+
+      <div class="banner" id="legacyBanner" hidden>
+        <i class="fa-solid fa-box-archive"></i>
+        <span id="legacyText"></span>
+        <button class="btn" id="migrateBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Move to Storage</button>
+      </div>
+
+      <div class="uploads" id="uploads" hidden>
+        <div class="uploads-head">
+          <span class="summary" id="uploadSummary"></span>
+          <button class="btn" id="clearUploadsBtn">Clear finished</button>
+        </div>
+        <div class="bar" id="totalBar"><div></div></div>
+        <ul class="queue" id="queue"></ul>
+      </div>
+
+      <div class="pane" id="pane">
+        <ul class="list" id="list"></ul>
+      </div>
+      <div class="foot">Drag files or whole folders anywhere onto the list to upload them into the folder you're in. Uploading a file with the same name replaces it.</div>
+    </div>
+
+    <!-- Generic prompt / confirm -->
+    <dialog id="askDialog">
+      <form method="dialog" id="askForm">
+        <h3 id="askTitle"></h3>
+        <p id="askMessage"></p>
+        <div class="field" id="askField">
+          <input id="askInput" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="error" id="askError" hidden></div>
+        <div class="buttons">
+          <button class="btn" type="button" id="askCancel">Cancel</button>
+          <button class="btn primary" type="submit" id="askOk">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Change password -->
+    <dialog id="pwDialog">
+      <form id="pwForm" autocomplete="off">
+        <h3>Change password</h3>
+        <p>Other devices signed in to your account will be signed out.</p>
+        <div class="error" id="pwError" hidden></div>
+        <div class="field">
+          <label for="pwOld">Current password</label>
+          <input id="pwOld" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="field">
+          <label for="pwNew">New password</label>
+          <input id="pwNew" type="password" autocomplete="new-password" minlength="10" required />
+        </div>
+        <div class="field">
+          <label for="pwNew2">Confirm new password</label>
+          <input id="pwNew2" type="password" autocomplete="new-password" minlength="10" required />
+        </div>
+        <div class="buttons">
+          <button class="btn" type="button" id="pwCancel">Cancel</button>
+          <button class="btn primary" type="submit" id="pwOk">Change password</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      var SUPABASE_URL = "https://rujvmtvozorylfzsqppc.supabase.co";
+      var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1anZtdHZvem9yeWxmenNxcHBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc0NjQxNDEsImV4cCI6MjA3MzA0MDE0MX0.b7jJz3Se_oXXDwwd0dWQ8-rEvhY0aU4JDHQVioE39iY";
+      var FUNCTION_URL = SUPABASE_URL + "/functions/v1/cyberpatriot";
+      var SESSION_KEY = "cyberpatriot_admin";
+      var PARALLEL = 3;              // uploads at a time
+      var SKIP = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*)$/i;
+
+      var session = null;            // { token, username }
+      var files = [];                // [{ path, size, updated_at, content_type, stored, updated_by }]
+      var cwd = "";                  // "" = root, otherwise "26:27" or "26:27/sub"
+      var newFolders = {};           // folders made with "New folder" that have no files yet
+      var queue = [];                // upload entries
+      var active = 0;
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      // ── Server calls ───────────────────────────────────────────────
+      function apiHeaders() {
+        return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+      }
+
+      function rpc(name, args) {
+        return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+          method: "POST", headers: apiHeaders(), body: JSON.stringify(args), cache: "no-store",
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (body) {
+            if (res.ok) return body;
+            throw apiError((body && body.message) || "Request failed (" + res.status + ")", body && body.code);
+          });
+        });
+      }
+
+      // The "cyberpatriot" edge function does everything that touches Storage
+      function fn(action, args) {
+        args.action = action;
+        args.token = session && session.token;
+        return fetch(FUNCTION_URL, {
+          method: "POST", headers: apiHeaders(), body: JSON.stringify(args), cache: "no-store",
+        }).then(function (res) {
+          return res.json().catch(function () { return null; }).then(function (body) {
+            if (res.ok) return body;
+            var msg = (body && (body.error || body.message)) || "Request failed (" + res.status + ")";
+            if (res.status === 404 && !(body && body.error)) msg = "The cyberpatriot edge function isn't deployed yet.";
+            throw apiError(msg, (body && body.code) || (res.status === 401 && body && body.error ? "28P01" : ""));
+          });
+        });
+      }
+
+      function apiError(message, code) {
+        var err = new Error(message);
+        err.code = code || "";
+        return err;
+      }
+
+      function handleError(err) {
+        if (err && err.code === "28P01") {
+          endSession("Your session ended. Sign in again.");
+          return;
+        }
+        alert((err && err.message) || String(err));
+      }
+
+      // ── Sign in / setup ────────────────────────────────────────────
+      function saveSession() { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {} }
+      function loadSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch (e) { return null; } }
+
+      function showAuth(message) {
+        $("appView").hidden = true;
+        $("authView").hidden = false;
+        $("authError").hidden = !message;
+        $("authError").textContent = message || "";
+        $("siPass").value = "";
+        ["suCode", "suPass", "suPass2"].forEach(function (id) { $(id).value = ""; });
+        ($("signinForm").hidden ? $("suUser") : $("siUser")).focus();
+      }
+
+      function setTab(setup) {
+        $("tabSignin").classList.toggle("active", !setup);
+        $("tabSetup").classList.toggle("active", setup);
+        $("signinForm").hidden = setup;
+        $("setupForm").hidden = !setup;
+        $("authError").hidden = true;
+        (setup ? $("suUser") : $("siUser")).focus();
+      }
+      $("tabSignin").addEventListener("click", function () { setTab(false); });
+      $("tabSetup").addEventListener("click", function () { setTab(true); });
+
+      function authSubmit(button, label, call) {
+        button.disabled = true;
+        button.textContent = "Checking…";
+        $("authError").hidden = true;
+        call()
+          .then(function (res) {
+            if (!res || res.error) throw apiError((res && res.error) || "Couldn't sign in.");
+            session = { token: res.token, username: res.username };
+            saveSession();
+            return startApp();
+          })
+          .catch(function (err) {
+            $("authError").textContent = err.message;
+            $("authError").hidden = false;
+          })
+          .finally(function () {
+            button.disabled = false;
+            button.textContent = label;
+          });
+      }
+
+      $("signinForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        authSubmit($("siBtn"), "Sign in", function () {
+          return rpc("cyberpatriot_admin_login", { p_username: $("siUser").value.trim(), p_password: $("siPass").value });
+        });
+      });
+
+      $("setupForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if ($("suPass").value !== $("suPass2").value) {
+          $("authError").textContent = "The two passwords don't match.";
+          $("authError").hidden = false;
+          return;
+        }
+        authSubmit($("suBtn"), "Set password and sign in", function () {
+          return rpc("cyberpatriot_admin_setup", {
+            p_username: $("suUser").value.trim(), p_code: $("suCode").value, p_password: $("suPass").value,
+          });
+        });
+      });
+
+      function endSession(message) {
+        session = null;
+        files = [];
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        showAuth(message);
+      }
+
+      $("logoutBtn").addEventListener("click", function () {
+        if (busy() && !confirm("Uploads are still running. Sign out anyway?")) return;
+        var token = session && session.token;
+        endSession();
+        if (token) rpc("cyberpatriot_admin_logout", { p_token: token }).catch(function () {});
+      });
+
+      // Change password
+      $("passwordBtn").addEventListener("click", function () {
+        $("pwForm").reset();
+        $("pwError").hidden = true;
+        $("pwDialog").showModal();
+      });
+      $("pwCancel").addEventListener("click", function () { $("pwDialog").close(); });
+      $("pwForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var showErr = function (msg) { $("pwError").textContent = msg; $("pwError").hidden = false; };
+        if ($("pwNew").value !== $("pwNew2").value) return showErr("The two new passwords don't match.");
+        $("pwOk").disabled = true;
+        rpc("cyberpatriot_admin_change_password", { p_token: session.token, p_old: $("pwOld").value, p_new: $("pwNew").value })
+          .then(function (res) {
+            if (res && res.error) return showErr(res.error);
+            $("pwDialog").close();
+            alert("Password changed.");
+          })
+          .catch(function (err) { $("pwDialog").close(); handleError(err); })
+          .finally(function () { $("pwOk").disabled = false; });
+      });
+
+      // ── Files ──────────────────────────────────────────────────────
+      function loadFiles() {
+        return rpc("cyberpatriot_admin_list", { p_token: session.token }).then(function (rows) { files = rows || []; });
+      }
+
+      function startApp() {
+        return loadFiles().then(function () {
+          $("authView").hidden = true;
+          $("appView").hidden = false;
+          $("whoami").textContent = "Signed in as " + session.username;
+          route();
+        });
+      }
+
+      function reload() {
+        return loadFiles().then(route).catch(handleError);
+      }
+
+      // Hash holds the open folder, e.g. #/26:27/images
+      function currentHashPath() { return decodeURIComponent(location.hash.replace(/^#\/?/, "")); }
+      function go(path) { location.hash = "/" + path.split("/").map(encodeURIComponent).join("/"); }
+      window.addEventListener("hashchange", function () { if (session && !$("appView").hidden) route(); });
+
+      function folderExists(path) {
+        if (!path) return true;
+        if (newFolders[path]) return true;
+        return files.some(function (f) { return f.path.indexOf(path + "/") === 0; });
+      }
+
+      function route() {
+        var path = currentHashPath();
+        cwd = folderExists(path) ? path : "";
+        renderCrumbs();
+        renderList();
+        renderLegacy();
+      }
+
+      function renderCrumbs() {
+        var nav = $("crumbs");
+        nav.innerHTML = "";
+        var parts = cwd ? cwd.split("/") : [];
+        var add = function (label, target, current) {
+          var b = document.createElement("button");
+          b.className = "crumb" + (current ? " current" : "");
+          b.innerHTML = label;
+          if (!current) b.addEventListener("click", function () { go(target); });
+          nav.appendChild(b);
+        };
+        add('<i class="fa-solid fa-house"></i> Vault', "", parts.length === 0);
+        parts.forEach(function (part, i) {
+          var sep = document.createElement("i");
+          sep.className = "fa-solid fa-chevron-right crumb-sep";
+          nav.appendChild(sep);
+          add(escapeHtml(part), parts.slice(0, i + 1).join("/"), i === parts.length - 1);
+        });
+      }
+
+      function renderList() {
+        var prefix = cwd ? cwd + "/" : "";
+        var folders = {};
+        var here = [];
+        files.forEach(function (f) {
+          if (f.path.indexOf(prefix) !== 0) return;
+          var rest = f.path.slice(prefix.length);
+          var slash = rest.indexOf("/");
+          if (slash === -1) return here.push(f);
+          var name = rest.slice(0, slash);
+          var folder = folders[name] || (folders[name] = { count: 0, size: 0, updated_at: f.updated_at });
+          folder.count++;
+          folder.size += Number(f.size) || 0;
+          if (f.updated_at > folder.updated_at) folder.updated_at = f.updated_at;
+        });
+        Object.keys(newFolders).forEach(function (p) {
+          if (p.indexOf(prefix) !== 0) return;
+          var name = p.slice(prefix.length).split("/")[0];
+          if (name && !folders[name]) folders[name] = { count: 0, size: 0, updated_at: null };
+        });
+
+        var list = $("list");
+        list.innerHTML =
+          '<li class="row head"><span></span><span>Name</span><span>Size</span><span>Modified</span><span></span></li>';
+
+        var names = Object.keys(folders).sort(collate);
+        if (!names.length && !here.length) {
+          list.insertAdjacentHTML("beforeend",
+            '<li class="empty"><i class="fa-solid fa-cloud-arrow-up"></i>This folder is empty.<br>Drop files or folders here, or use Upload.</li>');
+          return;
+        }
+
+        names.forEach(function (name) {
+          var folder = folders[name];
+          var path = prefix + name;
+          var li = row('<i class="fa-solid fa-folder"></i>', "folder", escapeHtml(name),
+            folder.count ? folder.count + (folder.count === 1 ? " file" : " files") : "empty",
+            folder.updated_at ? formatDate(folder.updated_at) : "—");
+          li.classList.add("clickable");
+          li.addEventListener("click", function () { go(path); });
+          addAction(li, "fa-pen", "Rename or move", "", function () { moveItem(path, true); });
+          addAction(li, "fa-trash", "Delete folder", "del", function () { deleteItem(path, true, folder.count); });
+          list.appendChild(li);
+        });
+
+        here.sort(function (a, b) { return collate(a.path, b.path); }).forEach(function (f) {
+          var name = f.path.slice(prefix.length);
+          var label = escapeHtml(name) + (f.stored === "db" ? '<span class="tag" title="Stored in the database (old format)">DB</span>' : "");
+          var li = row(fileIcon(name), "", label, formatSize(f.size), formatDate(f.updated_at));
+          li.title = f.updated_by ? "Last changed by " + f.updated_by : "";
+          addAction(li, "fa-download", "Download", "", function () { downloadFile(f); });
+          addAction(li, "fa-pen", "Rename or move", "", function () { moveItem(f.path, false); });
+          addAction(li, "fa-trash", "Delete", "del", function () { deleteItem(f.path, false, 1); });
+          list.appendChild(li);
+        });
+      }
+
+      function row(icon, iconClass, nameHtml, size, date) {
+        var li = document.createElement("li");
+        li.className = "row";
+        li.innerHTML =
+          '<span class="icon ' + iconClass + '">' + icon + "</span>" +
+          '<span class="name">' + nameHtml + "</span>" +
+          '<span class="meta">' + size + "</span>" +
+          '<span class="meta">' + date + "</span>" +
+          '<span class="actions"></span>';
+        return li;
+      }
+
+      function addAction(li, icon, title, cls, onClick) {
+        var b = document.createElement("button");
+        b.className = "act " + cls;
+        b.title = title;
+        b.setAttribute("aria-label", title);
+        b.innerHTML = '<i class="fa-solid ' + icon + '"></i>';
+        b.addEventListener("click", function (e) { e.stopPropagation(); onClick(); });
+        li.querySelector(".actions").appendChild(b);
+      }
+
+      function renderLegacy() {
+        var legacy = files.filter(function (f) { return f.stored === "db"; });
+        $("legacyBanner").hidden = !legacy.length;
+        $("legacyText").textContent = legacy.length + (legacy.length === 1 ? " file is" : " files are") +
+          " still stored in the database (old format, marked DB). They work as-is; moving them to Storage makes them faster to open.";
+      }
+
+      // ── Rename / move / delete / new folder ────────────────────────
+      function moveItem(path, isFolder) {
+        var name = path.split("/").pop();
+        ask({
+          title: isFolder ? "Rename or move folder" : "Rename or move file",
+          message: "Edit the full path. Use / to put it in another folder." +
+            (isFolder ? "\nEverything inside the folder moves with it." : ""),
+          value: path,
+          select: [path.length - name.length, isFolder || name.lastIndexOf(".") <= 0 ? path.length : path.length - name.length + name.lastIndexOf(".")],
+          ok: "Move",
+          submit: function (to) {
+            to = to.trim();
+            if (!to || to === path) return Promise.resolve();
+            return rpc("cyberpatriot_admin_move", { p_token: session.token, p_from: path, p_to: to }).then(function () {
+              if (isFolder) {
+                Object.keys(newFolders).forEach(function (p) {
+                  if (p === path || p.indexOf(path + "/") === 0) { delete newFolders[p]; newFolders[to + p.slice(path.length)] = true; }
+                });
+                if (cwd === path || cwd.indexOf(path + "/") === 0) go(to + cwd.slice(path.length));
+              }
+              return reload();
+            });
+          },
+        });
+      }
+
+      function deleteItem(path, isFolder, count) {
+        if (isFolder && !count) {
+          Object.keys(newFolders).forEach(function (p) { if (p === path || p.indexOf(path + "/") === 0) delete newFolders[p]; });
+          return route();
+        }
+        ask({
+          title: isFolder ? "Delete folder?" : "Delete file?",
+          message: isFolder
+            ? "“" + path + "” and the " + count + (count === 1 ? " file" : " files") + " in it will be deleted for everyone. This can't be undone."
+            : "“" + path + "” will be deleted for everyone. This can't be undone.",
+          ok: "Delete",
+          danger: true,
+          submit: function () {
+            return fn("delete", { path: path, folder: isFolder }).then(reload);
+          },
+        });
+      }
+
+      $("newFolderBtn").addEventListener("click", function () {
+        ask({
+          title: "New folder",
+          message: "Folders are created when you upload something into them.",
+          value: "",
+          ok: "Create",
+          submit: function (name) {
+            name = name.trim().replace(/^\/+|\/+$/g, "");
+            if (!name) return Promise.resolve();
+            var path = (cwd ? cwd + "/" : "") + name;
+            if (files.some(function (f) { return f.path === path; })) return Promise.reject(new Error("A file with that name already exists."));
+            newFolders[path] = true;
+            go(path);
+            return Promise.resolve();
+          },
+        });
+      });
+
+      $("refreshBtn").addEventListener("click", reload);
+
+      // ── Download ───────────────────────────────────────────────────
+      function getBytes(f) {
+        if (f.stored === "db") {
+          return rpc("cyberpatriot_admin_read", { p_token: session.token, p_path: f.path }).then(function (b64) {
+            var bin = atob(b64);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes;
+          });
+        }
+        return fn("download", { path: f.path }).then(function (res) {
+          return fetch(SUPABASE_URL + "/storage/v1" + res.url).then(function (r) {
+            if (!r.ok) throw new Error("Download failed (" + r.status + ")");
+            return r.arrayBuffer();
+          }).then(function (buf) { return new Uint8Array(buf); });
+        });
+      }
+
+      function downloadFile(f) {
+        var name = f.path.split("/").pop();
+        if (f.stored !== "db") {
+          // Let the browser stream it straight from Storage
+          return fn("download", { path: f.path }).then(function (res) {
+            saveUrl(SUPABASE_URL + "/storage/v1" + res.url + "&download=" + encodeURIComponent(name), name);
+          }).catch(handleError);
+        }
+        getBytes(f).then(function (bytes) {
+          var url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+          saveUrl(url, name);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        }).catch(handleError);
+      }
+
+      function saveUrl(url, name) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      // ── Uploads ────────────────────────────────────────────────────
+      $("uploadBtn").addEventListener("click", function () { $("fileInput").click(); });
+      $("uploadFolderBtn").addEventListener("click", function () { $("folderInput").click(); });
+      $("fileInput").addEventListener("change", function () {
+        addUploads([].map.call(this.files, function (f) { return { file: f, rel: f.name }; }));
+        this.value = "";
+      });
+      $("folderInput").addEventListener("change", function () {
+        addUploads([].map.call(this.files, function (f) { return { file: f, rel: f.webkitRelativePath || f.name }; }));
+        this.value = "";
+      });
+
+      // Drag and drop, including whole folders
+      var dragDepth = 0;
+      var pane = $("pane");
+      function hasFiles(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") !== -1; }
+      pane.addEventListener("dragenter", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        pane.classList.add("dragging");
+      });
+      pane.addEventListener("dragover", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      });
+      pane.addEventListener("dragleave", function () {
+        if (--dragDepth <= 0) { dragDepth = 0; pane.classList.remove("dragging"); }
+      });
+      pane.addEventListener("drop", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        pane.classList.remove("dragging");
+        var dt = e.dataTransfer;
+        // Entries must be taken now; the DataTransfer is emptied after this handler
+        var entries = [].map.call(dt.items || [], function (item) {
+          return item.kind === "file" && item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+        }).filter(Boolean);
+        var plain = [].map.call(dt.files, function (f) { return { file: f, rel: f.name }; });
+        (entries.length ? Promise.all(entries.map(function (en) { return walk(en, ""); })).then(flatten) : Promise.resolve(plain))
+          .then(addUploads)
+          .catch(handleError);
+      });
+      // Don't let a missed drop open the file in the tab
+      window.addEventListener("dragover", function (e) { e.preventDefault(); });
+      window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+      function walk(entry, prefix) {
+        if (entry.isFile) {
+          return new Promise(function (resolve, reject) {
+            entry.file(function (f) { resolve([{ file: f, rel: prefix + f.name }]); }, reject);
+          });
+        }
+        var reader = entry.createReader();
+        var children = [];
+        return new Promise(function (resolve, reject) {
+          (function readMore() {
+            reader.readEntries(function (batch) {
+              if (batch.length) { children = children.concat(batch); return readMore(); }
+              if (!children.length) newFolders[(cwd ? cwd + "/" : "") + prefix + entry.name] = true;
+              Promise.all(children.map(function (c) { return walk(c, prefix + entry.name + "/"); }))
+                .then(function (r) { resolve(flatten(r)); }, reject);
+            }, reject);
+          })();
+        });
+      }
+
+      function flatten(arrays) { return [].concat.apply([], arrays); }
+
+      function addUploads(items, opts) {
+        opts = opts || {};
+        var base = cwd ? cwd + "/" : "";
+        items = items.filter(function (it) { return !SKIP.test(it.file.name); });
+        if (!items.length) { route(); return; }
+        items.forEach(function (it) {
+          if (!it.path) it.path = (opts.absolute ? "" : base) + it.rel.split("/").filter(Boolean).join("/");
+        });
+
+        if (!opts.replace) {
+          var existing = {};
+          files.forEach(function (f) { existing[f.path] = true; });
+          var clashes = items.filter(function (it) { return existing[it.path]; });
+          if (clashes.length) {
+            var names = clashes.slice(0, 5).map(function (it) { return "• " + it.path; }).join("\n") +
+              (clashes.length > 5 ? "\n…and " + (clashes.length - 5) + " more" : "");
+            return ask({
+              title: "Replace " + clashes.length + (clashes.length === 1 ? " file?" : " files?"),
+              message: "These already exist and will be replaced:\n" + names,
+              ok: "Replace",
+              danger: true,
+              submit: function () { addUploads(items, { replace: true }); return Promise.resolve(); },
+            });
+          }
+        }
+
+        items.forEach(function (it) {
+          var entry = { file: it.file, path: it.path, loaded: 0, status: "waiting", error: "" };
+          entry.el = document.createElement("li");
+          queue.push(entry);
+          $("queue").appendChild(entry.el);
+          drawEntry(entry);
+        });
+        $("uploads").hidden = false;
+        drawSummary();
+        pump();
+      }
+
+      function pump() {
+        while (active < PARALLEL) {
+          var next = queue.find(function (e) { return e.status === "waiting"; });
+          if (!next) break;
+          upload(next);
+        }
+        if (!active) {
+          drawSummary();
+          reload();
+        }
+      }
+
+      function upload(entry) {
+        active++;
+        entry.status = "uploading";
+        drawEntry(entry);
+        var key;
+        fn("upload-url", { path: entry.path })
+          .then(function (res) {
+            key = res.key;
+            return put(SUPABASE_URL + "/storage/v1" + res.url, entry);
+          })
+          .then(function () {
+            entry.status = "saving";
+            drawEntry(entry);
+            return fn("commit", { path: entry.path, key: key, size: entry.file.size, contentType: entry.file.type || "" });
+          })
+          .then(function () {
+            entry.status = "done";
+            entry.loaded = entry.file.size;
+            delete newFolders[entry.path.split("/").slice(0, -1).join("/")];
+          })
+          .catch(function (err) {
+            entry.status = "failed";
+            entry.error = err.message;
+            if (err.code === "28P01") handleError(err);
+          })
+          .finally(function () {
+            active--;
+            drawEntry(entry);
+            drawSummary();
+            pump();
+          });
+      }
+
+      // PUT with XHR so we get upload progress
+      function put(url, entry) {
+        return new Promise(function (resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("PUT", url);
+          xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+          xhr.setRequestHeader("Authorization", "Bearer " + SUPABASE_ANON_KEY);
+          xhr.setRequestHeader("Content-Type", entry.file.type || "application/octet-stream");
+          xhr.upload.onprogress = function (e) {
+            entry.loaded = e.loaded;
+            drawEntry(entry);
+            drawSummary();
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) return resolve();
+            var msg = "Upload failed (" + xhr.status + ")";
+            try {
+              var body = JSON.parse(xhr.responseText);
+              msg = body.message || body.error || msg;
+            } catch (e) {}
+            if (xhr.status === 413 || /too large|exceeded the maximum/i.test(msg)) msg = "File is larger than the storage upload limit.";
+            reject(new Error(msg));
+          };
+          xhr.onerror = function () { reject(new Error("Network error while uploading.")); };
+          xhr.send(entry.file);
+        });
+      }
+
+      function drawEntry(e) {
+        var icon = { waiting: "fa-regular fa-clock", uploading: "fa-solid fa-spinner fa-spin", saving: "fa-solid fa-spinner fa-spin",
+                     done: "fa-solid fa-circle-check", failed: "fa-solid fa-circle-exclamation" }[e.status];
+        var pct = e.file.size ? Math.min(100, Math.round((e.loaded / e.file.size) * 100)) : (e.status === "done" ? 100 : 0);
+        var state = {
+          waiting: "Waiting · " + formatSize(e.file.size),
+          uploading: formatSize(e.loaded) + " / " + formatSize(e.file.size) + " · " + pct + "%",
+          saving: "Saving…",
+          done: formatSize(e.file.size),
+          failed: "",
+        }[e.status];
+        e.el.innerHTML =
+          '<i class="' + icon + '"></i>' +
+          '<span class="qname" title="' + escapeHtml(e.path) + '">' + escapeHtml(e.path) + "</span>" +
+          '<span class="qstate' + (e.status === "failed" ? " err" : "") + '">' +
+            escapeHtml(e.status === "failed" ? e.error : state) + "</span>" +
+          '<div class="bar' + (e.status === "done" ? " done" : e.status === "failed" ? " failed" : "") + '"><div style="width:' +
+            (e.status === "failed" ? 100 : pct) + '%"></div></div>';
+      }
+
+      function drawSummary() {
+        var total = 0, loaded = 0, done = 0, failed = 0;
+        queue.forEach(function (e) {
+          total += e.file.size;
+          loaded += e.status === "done" ? e.file.size : e.loaded;
+          if (e.status === "done") done++;
+          if (e.status === "failed") failed++;
+        });
+        var finished = done + failed === queue.length;
+        var pct = total ? Math.round((loaded / total) * 100) : 100;
+        $("uploadSummary").textContent = finished
+          ? "Uploaded " + done + " of " + queue.length + (failed ? " · " + failed + " failed" : "")
+          : "Uploading… " + (done + failed) + " of " + queue.length + " done · " + formatSize(loaded) + " / " + formatSize(total) + " · " + pct + "%";
+        var bar = $("totalBar");
+        bar.className = "bar" + (finished ? (failed ? " failed" : " done") : "");
+        bar.firstChild.style.width = (finished ? 100 : pct) + "%";
+        $("clearUploadsBtn").hidden = !finished;
+      }
+
+      $("clearUploadsBtn").addEventListener("click", function () {
+        queue = queue.filter(function (e) { return e.status !== "done" && e.status !== "failed"; });
+        $("queue").innerHTML = "";
+        queue.forEach(function (e) { $("queue").appendChild(e.el); });
+        $("uploads").hidden = !queue.length;
+      });
+
+      function busy() { return queue.some(function (e) { return e.status === "waiting" || e.status === "uploading" || e.status === "saving"; }); }
+      window.addEventListener("beforeunload", function (e) {
+        if (busy()) { e.preventDefault(); e.returnValue = ""; }
+      });
+
+      // Old files: read from the database, upload to Storage at the same path
+      $("migrateBtn").addEventListener("click", function () {
+        var legacy = files.filter(function (f) { return f.stored === "db"; });
+        if (!legacy.length) return;
+        var btn = $("migrateBtn");
+        btn.disabled = true;
+        var items = [];
+        legacy.reduce(function (p, f) {
+          return p.then(function () {
+            return getBytes(f).then(function (bytes) {
+              var name = f.path.split("/").pop();
+              items.push({ file: new File([bytes], name, { type: f.content_type || "" }), rel: f.path });
+            });
+          });
+        }, Promise.resolve())
+          .then(function () { addUploads(items, { replace: true, absolute: true }); })
+          .catch(handleError)
+          .finally(function () { btn.disabled = false; });
+      });
+
+      // ── Dialog helper ──────────────────────────────────────────────
+      // ask({ title, message, value?, select?, ok, danger?, submit(value) -> Promise })
+      var askOpts = null;
+      function ask(opts) {
+        askOpts = opts;
+        $("askTitle").textContent = opts.title;
+        $("askMessage").textContent = opts.message || "";
+        $("askField").hidden = opts.value === undefined;
+        $("askInput").value = opts.value || "";
+        $("askError").hidden = true;
+        $("askOk").textContent = opts.ok || "OK";
+        $("askOk").className = "btn " + (opts.danger ? "danger" : "primary");
+        $("askOk").disabled = false;
+        $("askDialog").showModal();
+        if (opts.value !== undefined) {
+          $("askInput").focus();
+          if (opts.select) $("askInput").setSelectionRange(opts.select[0], opts.select[1]);
+        } else {
+          $("askOk").focus();
+        }
+      }
+      $("askCancel").addEventListener("click", function () { $("askDialog").close(); });
+      $("askForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var opts = askOpts;
+        $("askOk").disabled = true;
+        Promise.resolve()
+          .then(function () { return opts.submit($("askInput").value); })
+          .then(function () { $("askDialog").close(); })
+          .catch(function (err) {
+            if (err && err.code === "28P01") { $("askDialog").close(); return handleError(err); }
+            $("askError").textContent = (err && err.message) || String(err);
+            $("askError").hidden = false;
+          })
+          .finally(function () { $("askOk").disabled = false; });
+      });
+
+      // ── Helpers ────────────────────────────────────────────────────
+      function fileIcon(name) {
+        var ext = (name.split(".").pop() || "").toLowerCase();
+        if (["ps1", "psm1", "sh", "bat", "cmd", "py", "js"].indexOf(ext) !== -1) return '<i class="fa-solid fa-file-code"></i>';
+        if (["txt", "md", "log", "csv"].indexOf(ext) !== -1) return '<i class="fa-solid fa-file-lines"></i>';
+        if (["jpg", "jpeg", "png", "gif", "webp", "heic", "svg"].indexOf(ext) !== -1) return '<i class="fa-solid fa-file-image"></i>';
+        if (["mp4", "mov", "webm", "mkv"].indexOf(ext) !== -1) return '<i class="fa-solid fa-file-video"></i>';
+        if (ext === "pdf") return '<i class="fa-solid fa-file-pdf"></i>';
+        if (["zip", "7z", "gz", "tar"].indexOf(ext) !== -1) return '<i class="fa-solid fa-file-zipper"></i>';
+        return '<i class="fa-solid fa-file"></i>';
+      }
+
+      function formatSize(n) {
+        n = Number(n) || 0;
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
+        return (n / 1024 / 1024 / 1024).toFixed(2) + " GB";
+      }
+
+      function formatDate(iso) {
+        return new Date(iso).toLocaleString(undefined, {
+          month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
+        });
+      }
+
+      function collate(a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }); }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      // ── Start ──────────────────────────────────────────────────────
+      session = loadSession();
+      if (session && session.token) {
+        startApp().catch(function (err) {
+          if (err.code === "28P01") endSession("Your session ended. Sign in again.");
+          else endSession("Couldn't reach the server: " + err.message);
+        });
+      } else {
+        showAuth();
+      }
+    </script>
+  </body>
+</html>
